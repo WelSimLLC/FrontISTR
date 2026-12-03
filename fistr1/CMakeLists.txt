@@ -35,7 +35,7 @@ target_link_libraries(fistr1 PRIVATE
   ${CMAKE_Fortran_IMPLICIT_LINK_LIBRARIES}
 )
 
-set_target_properties(fistr1 PROPERTIES LINKER_LANGUAGE "CXX")
+set_target_properties(fistr1 PROPERTIES LINKER_LANGUAGE "Fortran")
 
 target_include_directories(fistr1 PUBLIC
   ${CMAKE_Fortran_MODULE_DIRECTORY}
