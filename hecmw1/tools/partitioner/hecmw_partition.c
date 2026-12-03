@@ -2135,8 +2135,10 @@ static int pmetis_interface(const int n_vertex, const int n_domain, idx_t *xadj,
   idx_t *options   = NULL;
 
   HECMW_log(HECMW_LOG_DEBUG, "Entering pmetis(v5)...\n");
+  fprintf(stderr, "TRACE pmetis n=%lld nparts=%lld xadj=%p adjncy=%p part=%p\n", (long long)n, (long long)nparts, (void*)xadj, (void*)adjncy, (void*)part); fflush(stderr);
   METIS_PartGraphRecursive(&n, &ncon, xadj, adjncy, vwgt, vsize, NULL,
                            &nparts, tpwgts, ubvec, options, &edgecut, part);
+  fprintf(stderr, "TRACE pmetis done edgecut=%lld\n", (long long)edgecut); fflush(stderr);
   HECMW_log(HECMW_LOG_DEBUG, "Returned from pmetis(v5)\n");
 #endif
 

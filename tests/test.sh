@@ -339,9 +339,9 @@ check_executable $compare_res
 is_openmpi=false
 if [ $mpi_num_process -gt 1 ] || [ "$always_mpirun" = "true" ]; then
   mpicc=$(command -v mpicc || true)
-  check_executable $mpicc
+  if [ -n "$mpicc" ]; then check_executable $mpicc; fi
   check_executable $mpirun
-  if [ "$($mpicc --showme:version 2> /dev/null | grep -i 'open[ -]mpi')" != "" ]; then
+  if [ -n "$mpicc" ] && [ "$($mpicc --showme:version 2> /dev/null | grep -i 'open[ -]mpi')" != "" ]; then
     is_openmpi=true
   fi
 fi

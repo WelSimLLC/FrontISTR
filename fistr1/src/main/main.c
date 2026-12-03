@@ -10,6 +10,16 @@
 #include <time.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+#include <direct.h>
+#define FISTR_CHDIR _chdir
+#define FISTR_MKDIR(p) _mkdir(p)
+#else
+#include <sys/stat.h>
+#include <unistd.h>
+#define FISTR_CHDIR chdir
+#define FISTR_MKDIR(p) mkdir((p), 0755)
+#endif
 #include <FrontISTRConfig.h>
 #include "hecmw_log.h"
 #ifndef HECMW_SERIAL
@@ -97,6 +107,9 @@ void help(char *arg) {
 #endif
   printf(" -c <Path of control file>: Use this control file. Default "
       "./hecmw_ctrl.dat\n");
+  printf(" -d <path-to-work-folder>: Use this folder as the working "
+      "directory: all input and output files are read from and written "
+      "there (created if missing).\n");
   printf("--debug: Show debug messages.\n");
   exit(0);
 }
@@ -269,6 +282,41 @@ void load_hecmw_ctrl(char *arg) {
   exit(1);
 }
 
+/* work folder specified by -d; every input and output file is resolved
+ * relative to it (the process changes into it before any file access) */
+static char work_dir[4096] = "";
+
+/**
+ * \brief set the work folder
+ */
+void set_work_dir(char *arg) {
+  if (arg == NULL) {
+    fprintf(stderr, "Error : specify the work folder.\n");
+    fprintf(stderr, "Format: -d <path-to-work-folder>\n");
+    exit(1);
+  }
+  strncpy(work_dir, arg, sizeof(work_dir) - 1);
+}
+
+/**
+ * \brief enter the work folder (created if missing)
+ */
+void enter_work_dir(void) {
+  int rank = 0;
+  if (work_dir[0] == '\0') return;
+#ifndef HECMW_SERIAL
+  MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+#endif
+  if (FISTR_CHDIR(work_dir) != 0) {
+    FISTR_MKDIR(work_dir);
+    if (FISTR_CHDIR(work_dir) != 0) {
+      fprintf(stderr, "Error : cannot enter work folder '%s'.\n", work_dir);
+      exit(1);
+    }
+  }
+  fflush(stderr);
+}
+
 /**
  * \brief set log level to HECMW_LOG_DEBUG
  */
@@ -291,6 +339,8 @@ struct option_rec options[] = {
 #endif /* _OPENMP */
   {"-c", load_hecmw_ctrl},
   {"-C", load_hecmw_ctrl},
+  {"-d", set_work_dir},
+  {"-D", set_work_dir},
   {"--debug", set_loglevel_debug},
   {NULL, NULL}
 };
@@ -325,6 +375,7 @@ int main(int argc, char *argv[])
       }
     }
   }
+  enter_work_dir();
   print_buildinfo();
   print_executeinfo();
 #ifndef HECMW_SERIAL

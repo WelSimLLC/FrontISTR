@@ -6,6 +6,17 @@
 #ifndef HECMW_ML_HELPER_INCLUDED
 #define HECMW_ML_HELPER_INCLUDED
 
+#if defined(_WIN32)
+/* Intel Fortran (ifx) on Windows decorates externals as UPPER_CASE with no
+ * trailing underscore; map the POSIX-style names used below. */
+#define hecmw_ml_get_nlocal_    HECMW_ML_GET_NLOCAL
+#define hecmw_ml_get_coord_     HECMW_ML_GET_COORD
+#define hecmw_ml_get_rbm_       HECMW_ML_GET_RBM
+#define hecmw_ml_get_loglevel_  HECMW_ML_GET_LOGLEVEL
+#define hecmw_ml_get_opt_       HECMW_ML_GET_OPT
+#define hecmw_ml_set_opt_       HECMW_ML_SET_OPT
+#endif
+
 /*
  * prototype of helper functions in hecmw_ML_helper.f90
  */

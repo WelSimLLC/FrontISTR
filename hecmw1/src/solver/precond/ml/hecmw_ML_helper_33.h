@@ -10,6 +10,20 @@
 
 #include "ml_include.h"
 
+#if defined(_WIN32)
+/* Intel Fortran (ifx) on Windows decorates externals as UPPER_CASE with no
+ * trailing underscore; map the POSIX-style names used below. */
+#define hecmw_ml_getrow_33_               HECMW_ML_GETROW_33
+#define hecmw_ml_matvec_33_               HECMW_ML_MATVEC_33
+#define hecmw_ml_comm_33_                 HECMW_ML_COMM_33
+#define hecmw_ml_smoother_diag_setup_33_  HECMW_ML_SMOOTHER_DIAG_SETUP_33
+#define hecmw_ml_smoother_diag_apply_33_  HECMW_ML_SMOOTHER_DIAG_APPLY_33
+#define hecmw_ml_smoother_diag_clear_33_  HECMW_ML_SMOOTHER_DIAG_CLEAR_33
+#define hecmw_ml_smoother_ssor_setup_33_  HECMW_ML_SMOOTHER_SSOR_SETUP_33
+#define hecmw_ml_smoother_ssor_apply_33_  HECMW_ML_SMOOTHER_SSOR_APPLY_33
+#define hecmw_ml_smoother_ssor_clear_33_  HECMW_ML_SMOOTHER_SSOR_CLEAR_33
+#endif
+
 /*
  * prototype of helper functions in hecmw_ML_helper_f_33.f90
  */

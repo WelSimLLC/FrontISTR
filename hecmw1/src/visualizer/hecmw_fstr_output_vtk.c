@@ -15,6 +15,7 @@
 #include "hecmw_vis_comm_util.h"
 #include "hecmw_vis_combine.h"
 #include "hecmw_fstr_endian.h"
+#include "hecmw_path.h"
 
 /* ParaView uses only 3-component arrays as vectors (e.g. in Warp By Vector), so a 2D displacement is padded with 0. */
 static int get_node_out_dof (struct hecmwST_result_data *data, int i)
@@ -52,8 +53,15 @@ void vtk_output (struct hecmwST_local_mesh *mesh, struct hecmwST_result_data *da
 	if(NULL != p){
 		outfile = p+1;
 	}
+#ifdef _WIN32
+	p = strrchr(outfile, (int)(unsigned char)'\\');
+	if(NULL != p){
+		outfile = p+1;
+	}
+#endif
 
-	snprintf(file_vtu, sizeof(file_vtu), "%s/%s.%d.vtu", outfile1, outfile, myrank);
+	snprintf(file_vtu, sizeof(file_vtu), "%s%c%s.%d.vtu", outfile1,
+	         HECMW_get_path_separator(), outfile, myrank);
 	if(HECMW_ctrl_make_subdir(file_vtu)) {
 		HECMW_vis_print_exit("ERROR: HEC-MW-VIS-E0009: Cannot open output directory");
 	}
@@ -62,8 +70,10 @@ void vtk_output (struct hecmwST_local_mesh *mesh, struct hecmwST_result_data *da
 		/* outpu pvtu file */
 		snprintf(file_pvtu, sizeof(file_pvtu), "%s.pvtu", outfile1);
 		outfp = fopen (file_pvtu, "w");
-		if (!outfp)
+		if (!outfp) {
+			fprintf(stderr, "DEBUG E0009 pvtu=[%s]\n", file_pvtu); fflush(stderr);
 			HECMW_vis_print_exit("ERROR: HEC-MW-VIS-E0009: Cannot open output file");
+		}
 		fprintf (outfp, "<?xml version=\"1.0\"?>\n");
 		fprintf (outfp, "<VTKFile type=\"PUnstructuredGrid\" version=\"1.0\" byte_order=\"%s\">\n", HECMW_endian_str());
 		fprintf (outfp, "<PUnstructuredGrid>\n");
@@ -124,8 +134,10 @@ void vtk_output (struct hecmwST_local_mesh *mesh, struct hecmwST_result_data *da
 
 	/* output vtu file */
 	outfp = fopen (file_vtu, "w");
-	if (!outfp)
+	if (!outfp) {
+		fprintf(stderr, "DEBUG E0009 vtu=[%s]\n", file_vtu); fflush(stderr);
 		HECMW_vis_print_exit("ERROR: HEC-MW-VIS-E0009: Cannot open output file");
+	}
 	fprintf (outfp, "<?xml version=\"1.0\"?>\n");
 	fprintf (outfp, "<VTKFile type=\"UnstructuredGrid\" version=\"1.0\">\n");
 	fprintf (outfp, "<UnstructuredGrid>\n");

@@ -1944,9 +1944,12 @@ snprintf(fname + strlen(fname), sizeof(fname) - strlen(fname), ".%d.%d.bmp", v->
 
         outfp = fopen(fname, "wb");
 
-        if (!outfp)
+        if (!outfp) {
+          fprintf(stderr, "DEBUG E0009 fname=[%s]\n", fname);
+          fflush(stderr);
           HECMW_vis_print_exit(
               "ERROR: HEC-MW-VIS-E0009: Cannot open output file");
+        }
 
         header.bfSize = 54 + 3 * sr->xr * sr->yr;
 #ifdef CONVERSE_ORDER
